@@ -1,8 +1,27 @@
 ---
+# Deploy the compose stacks together with the monitoring that names them.
+#
+# The container list crosses two roles on two hosts: `docker_health` renders
+# /etc/hsp/docker-health.env on the app server and pushes to Gatus, while
+# `gatus` renders the matching push endpoints on the hub. Deploying only the
+# stacks left both renderings stale after a rename: the host reported
+# `...: missing` and the aggregate endpoint failed every 3 minutes
+# (mc-sampir-pl, 2026-11-28, when five services became one).
+#
+# The hub play runs first on purpose - a push endpoint must exist before the
+# host pushes to it. With LIMIT, name both groups: `LIMIT=wyse,gate`.
+- name: Render the monitoring endpoints on the hub
+  hosts: vpn_server
+  roles:
+    - { role: gatus, tags: [gatus, stacks] }
+
 - name: Deploy Docker Compose stacks
   hosts: app_servers
   roles:
     - { role: compose_deploy, tags: [compose_deploy, stacks] }
+    # The containers this host reports on. Rendered from the same list the
+    # hub's endpoints come from, so a rename cannot leave one side behind.
+    - { role: docker_health, tags: [docker_health, stacks] }
     # Stack changes move database files around: a rename or a removal leaves
     # the rendered /etc/hsp/db-dump.json pointing at a path that no longer
     # exists, and the next borgmatic run aborts in its before_everything hook.

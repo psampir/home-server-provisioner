@@ -57,7 +57,7 @@ bootstrap: ## First run on fresh hosts (ENV=prod by default)
 provision: $(PROVISION_DEPS) ## Run full site playbook (ENV=prod by default; TAGS=<tag,...> for a subset)
 	ansible-playbook playbooks/site.yml -i $(INVENTORY) $(LIMIT_FLAG) $(TAGS_FLAG)
 
-stacks: ## Deploy only Docker Compose stacks (ENV=prod by default; TAGS=<tag,...>)
+stacks: ## Deploy Docker Compose stacks and their monitoring (ENV=prod; LIMIT=<host,host>; TAGS=<tag,...>)
 	ansible-playbook playbooks/stacks.yml -i $(INVENTORY) $(LIMIT_FLAG) $(TAGS_FLAG)
 
 ssh-config: ## Regenerate the local ~/.ssh/config.d entry for ENV
