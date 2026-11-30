@@ -27,3 +27,6 @@
     # exists, and the next borgmatic run aborts in its before_everything hook.
     # Render the dump config with every stack deploy so the two cannot drift.
     - { role: db_dump, tags: [db_dump, stacks] }
+    # The reporter's ignore list names stack images, so it must be re-rendered
+    # when stacks change - the same drift class as docker_health and db_dump.
+    - { role: image_updates, tags: [image_updates, stacks] }
