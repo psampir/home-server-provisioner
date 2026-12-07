@@ -66,8 +66,11 @@ admin_user_name: ""   # REQUIRED, e.g. "jan"
 # base_grub_install_device: /dev/sda
 #
 # Kernel sysctls written to /etc/sysctl.d/99-hsp.conf and applied via
-# `sysctl --system`. The defaults below cover the homelab essentials;
-# override the whole dict to replace, or extend it from a host_vars file.
+# `sysctl --system`. The defaults cover the homelab essentials. Extend them
+# with base_sysctls_extra (preferred, merged over the defaults, keys win);
+# override the whole base_sysctls dict only to replace the baseline.
+# base_sysctls_extra:
+#   vm.overcommit_memory: 1           # Redis/Valkey background saves
 # base_sysctls:
 #   vm.swappiness: 10                  # honoured by the swap role too
 #   fs.inotify.max_user_watches: 524288

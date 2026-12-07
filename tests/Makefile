@@ -8,9 +8,9 @@ endif
 
 # --- Local tests (no VMs, no Docker) ---
 
-.PHONY: test-local test-makefile test-compose-deploy test-vault-rekey test-borgmatic test-borg-repo test-ssh-config test-gatus test-caddy test-dnsmasq test-disk-check test-boot-check test-olivetin-agent test-image-updates test-needrestart-notify test-notify-failure test-notifications
+.PHONY: test-local test-makefile test-compose-deploy test-vault-rekey test-borgmatic test-borg-repo test-ssh-config test-gatus test-caddy test-dnsmasq test-disk-check test-boot-check test-olivetin-agent test-image-updates test-needrestart-notify test-notify-failure test-notifications test-base-sysctls
 
-test-local: test-makefile test-compose-deploy test-vault-rekey test-borgmatic test-borg-repo test-ssh-config test-gatus test-caddy test-dnsmasq test-disk-check test-boot-check test-docker-health test-docker-prune test-image-updates test-nut-notify test-login-notify test-gatus-heartbeat test-update-report test-auto-updates test-reboot-notify test-needrestart-notify test-notify-failure test-notifications test-host-ops test-olivetin-agent test-db-dump ## Run fast local tests
+test-local: test-makefile test-compose-deploy test-vault-rekey test-borgmatic test-borg-repo test-ssh-config test-gatus test-caddy test-dnsmasq test-disk-check test-boot-check test-docker-health test-docker-prune test-image-updates test-nut-notify test-login-notify test-gatus-heartbeat test-update-report test-auto-updates test-reboot-notify test-needrestart-notify test-notify-failure test-notifications test-base-sysctls test-host-ops test-olivetin-agent test-db-dump ## Run fast local tests
 
 test-makefile: ## Test Makefile target wiring
 	python3 tests/test_makefile.py
@@ -77,6 +77,9 @@ test-notify-failure: ## Test the unit-failure notification wrapper
 
 test-notifications: ## Test the unit-failure notification template
 	env -u ANSIBLE_VAULT_PASSWORD_FILE ansible-playbook -i tests/inventory.yml tests/notifications.yml
+
+test-base-sysctls: ## Test the base sysctl merge and template
+	env -u ANSIBLE_VAULT_PASSWORD_FILE ansible-playbook -i tests/inventory.yml tests/base_sysctls.yml
 
 test-host-ops: ## Test the OliveTin host operation wrappers
 	python3 tests/test_host_ops.py

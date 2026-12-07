@@ -1,0 +1,25 @@
+---
+- name: Render the base sysctl drop-in with an extra host setting
+  hosts: test-target
+  gather_facts: false
+  become: false
+  vars_files:
+    - ../roles/base/defaults/main.yml
+  tasks:
+    # The extra dict is a task var rather than a play var on purpose:
+    # vars_files loads the role defaults above play vars, while host_vars in
+    # a real play sit above role defaults - a task var reproduces that order.
+    - name: Render 99-hsp.conf
+      vars:
+        base_sysctls_extra:
+          vm.overcommit_memory: 1
+      ansible.builtin.set_fact:
+        base_sysctls_rendered: >-
+          {{ lookup('template', playbook_dir + '/../roles/base/templates/99-hsp.conf.j2') }}
+
+    - name: Assert the baseline is kept and the extra key is merged in
+      ansible.builtin.assert:
+        that:
+          - "'vm.swappiness = 10' in base_sysctls_rendered"
+          - "'net.core.rmem_max = 2621440' in base_sysctls_rendered"
+          - "'vm.overcommit_memory = 1' in base_sysctls_rendered"
