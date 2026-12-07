@@ -407,6 +407,10 @@ build container must read. See
 
 `make help` prints the current list. The most useful targets:
 
+Test targets (`make test-*`) are defined in `tests/Makefile`, which the
+top-level `Makefile` includes; run them from the repository root (`make help`
+lists both files).
+
 | Target | Purpose |
 |---|---|
 | `make setup` | Install Ansible, ansible-lint, and the required collections |

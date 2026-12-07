@@ -84,6 +84,30 @@ def main() -> int:
     if not compose or "stacks" not in compose[0].get("tags", []):
         raise SystemExit("compose_deploy is missing the 'stacks' tag in site.yml")
 
+    # Test targets live in tests/Makefile, included by the top-level Makefile.
+    test_local = dry_run("test-local")
+    if "tests/test_makefile.py" not in test_local:
+        raise SystemExit("test-local does not reach tests/test_makefile.py")
+
+    test_env_create = dry_run("test-env-create")
+    if "scripts/test-env.sh create" not in test_env_create:
+        raise SystemExit("test-env-create does not call scripts/test-env.sh create")
+
+    help_result = subprocess.run(
+        ["make", "help"],
+        cwd=REPO,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if help_result.returncode != 0:
+        sys.stdout.write(help_result.stdout)
+        sys.stderr.write(help_result.stderr)
+        raise SystemExit(help_result.returncode)
+    for name in ("test-local", "test-gatus", "test-env-create"):
+        if name not in help_result.stdout:
+            raise SystemExit(f"make help does not list {name}")
+
     rekey = dry_run("vault-rekey", "ENV=test")
     if "--new-vault-password-file" not in rekey:
         raise SystemExit("vault-rekey does not pass a new password file")

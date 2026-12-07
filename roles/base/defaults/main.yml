@@ -17,7 +17,8 @@ base_grub_install_device: ""
 # `sysctl --system` whenever the file changes. User-overridable from
 # group_vars / host_vars by re-defining the dict (or by merging into
 # it: hash_behaviour=merge is NOT assumed, so override the whole dict
-# if you need a different baseline).
+# if you need a different baseline). To add a host-specific setting
+# without repeating the baseline, use base_sysctls_extra below.
 #
 # Defaults err on the conservative side and only touch knobs that
 # matter for self-hosted servers:
@@ -35,3 +36,13 @@ base_sysctls:
   fs.inotify.max_user_instances: 512
   net.core.rmem_max: 2621440
   net.core.wmem_max: 2621440
+
+# Extra kernel sysctls merged on top of base_sysctls. Keys here win.
+# Use this from group_vars/host_vars to add a setting without repeating
+# the baseline.
+base_sysctls_extra: {}
+
+# Effective sysctls rendered to /etc/sysctl.d/99-hsp.conf. Rarely
+# overridden directly; prefer base_sysctls / base_sysctls_extra.
+base_sysctls_effective: >-
+  {{ base_sysctls | combine(base_sysctls_extra) }}

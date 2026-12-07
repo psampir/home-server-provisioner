@@ -35,5 +35,25 @@ reach the public internet directly.
 |---|---|---|
 | `base_packages` | `[curl]` | Packages installed after the upgrade |
 | `base_grub_install_device` | `""` | GRUB device for the grub-pc pre-seed; empty auto-detects |
-| `base_sysctls` | see `defaults/main.yml` | Dict rendered to `/etc/sysctl.d/99-hsp.conf` |
+| `base_sysctls` | see `defaults/main.yml` | Baseline dict rendered to `/etc/sysctl.d/99-hsp.conf` |
+| `base_sysctls_extra` | `{}` | Extra sysctls merged over `base_sysctls`; keys here win |
+| `base_sysctls_effective` | derived | `base_sysctls` combined with `base_sysctls_extra`, the dict the template actually renders |
 | `base_resolv_fallback_nameserver` | `1.1.1.1` | Resolver written only when `/etc/resolv.conf` has none |
+
+## Sysctls
+
+`base_sysctls` is the baseline. A host that needs one more knob sets only that
+knob in `base_sysctls_extra` (normally in `group_vars` or `host_vars`), so it
+does not have to repeat the whole baseline:
+
+```yaml
+base_sysctls_extra:
+  vm.overcommit_memory: 1
+```
+
+`base_sysctls_effective` is computed as
+`base_sysctls | combine(base_sysctls_extra)`, so on a key collision the value
+from `base_sysctls_extra` wins. The template renders
+`base_sysctls_effective`; overriding it directly replaces the whole document
+and is rarely what you want.
+
