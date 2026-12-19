@@ -12,6 +12,8 @@
         path: main
         label: local
     borgmatic_compression: auto,lz4
+    borgmatic_retries: 0
+    borgmatic_retry_wait: 0
     borgmatic_exclude_patterns:
       - /srv/data/live
     borgmatic_before_everything_commands:
@@ -44,6 +46,8 @@
           - "'/srv/data/live' in borgmatic_test_config"
           - "'/usr/local/bin/hsp-borgmatic-notify failure' in borgmatic_test_config"
           - "'relocated_repo_access_is_ok: true' in borgmatic_test_config"
+          - "'retries:' not in borgmatic_test_config"
+          - "'retry_wait:' not in borgmatic_test_config"
 
     - name: Render the config without the relocation switch
       ansible.builtin.set_fact:
@@ -56,6 +60,20 @@
       ansible.builtin.assert:
         that:
           - "'relocated_repo_access_is_ok' not in borgmatic_test_no_relocate"
+
+    - name: Render the config with repository retries
+      ansible.builtin.set_fact:
+        borgmatic_test_retries: >-
+          {{ lookup('template', playbook_dir + '/../roles/borgmatic/templates/config.yaml.j2') }}
+      vars:
+        borgmatic_retries: 3
+        borgmatic_retry_wait: 30
+
+    - name: Assert retry options are rendered when enabled
+      ansible.builtin.assert:
+        that:
+          - "'retries: 3' in borgmatic_test_retries"
+          - "'retry_wait: 30' in borgmatic_test_retries"
 
     - name: Render the service drop-in
       ansible.builtin.set_fact:

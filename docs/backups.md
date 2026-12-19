@@ -66,7 +66,16 @@ borgmatic_repositories:
       keep_daily: 14
       keep_weekly: 8
       keep_monthly: 12
+
+# Optional: retry only the failed repository after transient network errors.
+borgmatic_retries: 3
+borgmatic_retry_wait: 30
 ```
+
+Retries are per repository: borgmatic re-queues only the repository that
+failed, so repositories that already completed an archive are not backed up
+again. Keep a rebooting network hub outside the backup window as the primary
+control; retries cover transient drops.
 
 In `group_vars/all/` (production), point the passphrase at the vault:
 

@@ -27,6 +27,13 @@ encryption_passphrase: ${BORG_PASSPHRASE}
 
 ssh_command: {{ borgmatic_ssh_command }}
 compression: {{ borgmatic_compression }}
+{% if borgmatic_retries | default(0) | int > 0 %}
+# Re-queue only the repository that failed after a transient error.
+retries: {{ borgmatic_retries | int }}
+{% if borgmatic_retry_wait | default(0) | int > 0 %}
+retry_wait: {{ borgmatic_retry_wait | int }}
+{% endif %}
+{% endif %}
 {% if borgmatic_relocated_repo_access_is_ok %}
 # Set on purpose: a repository was moved from its original path.
 relocated_repo_access_is_ok: true
