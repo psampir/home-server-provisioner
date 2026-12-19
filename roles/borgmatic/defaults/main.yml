@@ -131,6 +131,13 @@ borgmatic_randomized_delay: "20m"
 # Persistent= on the timer: run a missed backup at next boot.
 borgmatic_persistent: true
 
+# --- Retries ---------------------------------------------------------------
+# Retry a failed repository on transient network errors. Borgmatic re-queues
+# only the repository that failed; repositories that already succeeded are
+# not backed up again. The wait grows by retry_wait seconds per attempt.
+borgmatic_retries: 0
+borgmatic_retry_wait: 0
+
 # --- Notifications ---------------------------------------------------------
 # on_error hook -> hsp-notify. Always on (best-effort no-op if no ntfy
 # backend is configured).

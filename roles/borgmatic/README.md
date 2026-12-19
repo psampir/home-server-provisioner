@@ -175,6 +175,22 @@ what borgmatic 1.9 - the version in Debian 13 - accepts and validates. Newer
 borgmatic 2.x replaced them with a `commands:` section; if the role's
 package ever moves to 2.x, that block needs migrating.
 
+## Transient failures and retries
+
+Set `borgmatic_retries` and `borgmatic_retry_wait` when a repository crosses
+a network path that can briefly drop, such as a WireGuard hub during a
+maintenance restart. Borgmatic emits `retries` and `retry_wait` only when
+`borgmatic_retries` is greater than zero.
+
+Retries are **per repository**: borgmatic re-queues only the repository
+that failed, so repositories that already completed an archive are not
+backed up again. The wait before each retry is `retry_num * retry_wait`
+seconds, growing every attempt. For example, `borgmatic_retries: 3` with
+`borgmatic_retry_wait: 30` waits 30 s, 60 s and 90 s before giving up.
+
+Keep scheduled hub restarts outside the backup window as the primary
+control; retries are defense in depth for transient failures.
+
 ## Variables
 
 | Variable | Default | Purpose |
@@ -185,6 +201,8 @@ package ever moves to 2.x, that block needs migrating.
 | `borgmatic_encryption_mode` | `repokey-blake2` | Borg key mode for managed repo init. |
 | `borgmatic_keep_daily/weekly/monthly` | `7 / 4 / 6` | Default retention (enforced by the target). |
 | `borgmatic_schedule` | `*-*-* 02:30:00` | Nightly `OnCalendar` for the backup. |
+| `borgmatic_retries` | `0` | Retries for a failed repository on transient errors; `0` disables retries. |
+| `borgmatic_retry_wait` | `0` | Base wait in seconds before a retry; the wait grows by this value per attempt. |
 | `borgmatic_notify_on_failure` | `true` | `on_error` → hsp-notify. |
 | `borgmatic_notify_on_success` | `false` | `after_backup` → hsp-notify. |
 | `borgmatic_before_everything_commands` | `[]` | Extra `before_everything` hook commands (once per invocation). |
